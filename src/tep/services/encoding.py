@@ -1,6 +1,7 @@
 """Charset decoding — single source of truth for all encoding fallback chains."""
 
 import email.header
+import re
 
 
 def decode_header(value: str | None) -> str:
@@ -8,7 +9,9 @@ def decode_header(value: str | None) -> str:
     if not value:
         return ""
     try:
-        parts = email.header.decode_header(value)
+        # Unfold first: decode_header strips leading whitespace on each new line.
+        unfolded = re.sub(r"\r?\n(?=[ \t])", "", value) if isinstance(value, str) else value
+        parts = email.header.decode_header(unfolded)
     except Exception:
         return value
     result = []

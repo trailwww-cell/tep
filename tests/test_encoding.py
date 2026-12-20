@@ -99,6 +99,16 @@ class TestDecodeHeader(unittest.TestCase):
         encoded = "=?iso-8859-1?Q?caf=E9?= =?utf-8?Q?=21?="
         self.assertEqual(decode_header(encoded), "café!")
 
+    def test_folded_plain_suffix_keeps_its_separator(self):
+        for fold in ("\r\n ", "\n ", "\r\n\t"):
+            with self.subTest(fold=fold):
+                encoded = "=?utf-8?B?5pel5pys?=" + fold + "report"
+                self.assertEqual(decode_header(encoded), "\u65e5\u672c" + fold[-1] + "report")
+
+    def test_fold_between_encoded_words_is_ignored(self):
+        encoded = "=?iso-8859-1?Q?caf=E9?=\r\n =?utf-8?Q?=21?="
+        self.assertEqual(decode_header(encoded), "caf\u00e9!")
+
     def test_malformed_header(self):
         """Should not crash on malformed headers."""
         result = decode_header("=?broken?X?data?=")
